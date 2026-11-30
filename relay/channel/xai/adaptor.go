@@ -87,9 +87,11 @@ func (a *Adaptor) ConvertOpenAIRequest(c *gin.Context, info *relaycommon.RelayIn
 	if request == nil {
 		return nil, errors.New("request is nil")
 	}
-	// xAI rejects a string stop. OpenAI accepts either shape; a single Claude
-	// stop sequence is converted to a string before it reaches this adaptor.
-	if stop, ok := request.Stop.(string); ok {
+	// grok-4 reasoning models reject stop on chat completions. Other xAI models
+	// accept a sequence, while a single Claude stop sequence arrives as a string.
+	if xaiChatRejectsStop(request.Model) || (info != nil && xaiChatRejectsStop(info.UpstreamModelName)) {
+		request.Stop = nil
+	} else if stop, ok := request.Stop.(string); ok {
 		request.Stop = []string{stop}
 	}
 	if strings.HasSuffix(info.UpstreamModelName, "-search") {
@@ -118,6 +120,14 @@ func (a *Adaptor) ConvertOpenAIRequest(c *gin.Context, info *relaycommon.RelayIn
 		info.UpstreamModelName = request.Model
 	}
 	return request, nil
+}
+
+func xaiChatRejectsStop(model string) bool {
+	model = strings.TrimSuffix(model, "-search")
+	if strings.Contains(model, "non-reasoning") {
+		return false
+	}
+	return strings.HasPrefix(model, "grok-4") || strings.HasPrefix(model, "grok-3-mini")
 }
 
 func (a *Adaptor) ConvertRerankRequest(c *gin.Context, relayMode int, request dto.RerankRequest) (any, error) {

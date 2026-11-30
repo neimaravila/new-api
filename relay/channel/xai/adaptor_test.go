@@ -76,7 +76,7 @@ func TestGetRequestURLRewritesClaudeMessages(t *testing.T) {
 	assert.Equal(t, "https://api.x.ai/v1/responses", got)
 }
 
-func TestConvertClaudeRequestSendsStopAsSequence(t *testing.T) {
+func TestConvertClaudeRequestOmitsStopForReasoningModels(t *testing.T) {
 	info := &relaycommon.RelayInfo{
 		ChannelMeta: &relaycommon.ChannelMeta{UpstreamModelName: "grok-4.7"},
 	}
@@ -91,6 +91,14 @@ func TestConvertClaudeRequestSendsStopAsSequence(t *testing.T) {
 	converted, err := (&Adaptor{}).ConvertClaudeRequest(nil, info, request)
 	require.NoError(t, err)
 	chat, ok := converted.(*dto.GeneralOpenAIRequest)
+	require.True(t, ok)
+	assert.Nil(t, chat.Stop)
+
+	info.UpstreamModelName = "grok-2-vision-1212"
+	request.Model = "grok-2-vision-1212"
+	converted, err = (&Adaptor{}).ConvertClaudeRequest(nil, info, request)
+	require.NoError(t, err)
+	chat, ok = converted.(*dto.GeneralOpenAIRequest)
 	require.True(t, ok)
 	assert.Equal(t, []string{"</severity>"}, chat.Stop)
 }
