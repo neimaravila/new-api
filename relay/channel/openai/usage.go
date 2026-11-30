@@ -47,7 +47,21 @@ func applyUsagePostProcessing(info *relaycommon.RelayInfo, usage *dto.Usage, res
 				usage.PromptTokensDetails.CachedTokens = cachedTokens
 			}
 		}
+	case constant.ChannelTypeXai:
+		// Chat handlers bill completion as total-prompt. Claude Messages reaches
+		// those handlers through this post-processing step.
+		NormalizeXAIChatUsage(usage)
 	}
+}
+
+// NormalizeXAIChatUsage matches the xAI chat handlers: completion is
+// total-prompt, and text tokens are the remainder after reasoning.
+func NormalizeXAIChatUsage(usage *dto.Usage) {
+	if usage == nil || usage.TotalTokens <= 0 {
+		return
+	}
+	usage.CompletionTokens = usage.TotalTokens - usage.PromptTokens
+	usage.CompletionTokenDetails.TextTokens = usage.CompletionTokens - usage.CompletionTokenDetails.ReasoningTokens
 }
 
 func extractCachedTokensFromBody(body []byte) (int, bool) {
