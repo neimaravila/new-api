@@ -87,6 +87,11 @@ func (a *Adaptor) ConvertOpenAIRequest(c *gin.Context, info *relaycommon.RelayIn
 	if request == nil {
 		return nil, errors.New("request is nil")
 	}
+	// xAI rejects a string stop. OpenAI accepts either shape; a single Claude
+	// stop sequence is converted to a string before it reaches this adaptor.
+	if stop, ok := request.Stop.(string); ok {
+		request.Stop = []string{stop}
+	}
 	if strings.HasSuffix(info.UpstreamModelName, "-search") {
 		info.UpstreamModelName = strings.TrimSuffix(info.UpstreamModelName, "-search")
 		request.Model = info.UpstreamModelName

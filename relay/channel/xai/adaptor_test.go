@@ -76,6 +76,25 @@ func TestGetRequestURLRewritesClaudeMessages(t *testing.T) {
 	assert.Equal(t, "https://api.x.ai/v1/responses", got)
 }
 
+func TestConvertClaudeRequestSendsStopAsSequence(t *testing.T) {
+	info := &relaycommon.RelayInfo{
+		ChannelMeta: &relaycommon.ChannelMeta{UpstreamModelName: "grok-4.7"},
+	}
+	request := &dto.ClaudeRequest{
+		Model:         "grok-4.7",
+		StopSequences: []string{"</severity>"},
+		Messages: []dto.ClaudeMessage{
+			{Role: "user", Content: "hello"},
+		},
+	}
+
+	converted, err := (&Adaptor{}).ConvertClaudeRequest(nil, info, request)
+	require.NoError(t, err)
+	chat, ok := converted.(*dto.GeneralOpenAIRequest)
+	require.True(t, ok)
+	assert.Equal(t, []string{"</severity>"}, chat.Stop)
+}
+
 func TestNormalizeXAIChatUsageUsesTotalMinusPrompt(t *testing.T) {
 	usage := &dto.Usage{
 		PromptTokens:     1216,
