@@ -39,6 +39,22 @@ export function formatNumber(
   )
 }
 
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
+
+/** A byte count in decimal units, for example 1.2 MB. */
+export function formatBytes(
+  bytes: number,
+  locales?: Intl.LocalesArgument
+): string {
+  let value = bytes
+  let unit = 0
+  while (Math.abs(value) >= 1000 && unit < BYTE_UNITS.length - 1) {
+    value /= 1000
+    unit += 1
+  }
+  return `${Intl.NumberFormat(locales, { maximumFractionDigits: 1 }).format(value)} ${BYTE_UNITS[unit]}`
+}
+
 export function formatCompactNumber(
   value: number | null | undefined,
   locales?: Intl.LocalesArgument
@@ -322,8 +338,8 @@ export function stringToColor(str: string): string {
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`
 }
 
-/** Human readable size of a payload, e.g. 2048 -> "2 KB". */
-export function formatBytes(
+/** Human readable size of a payload in 1024 steps, e.g. 2048 -> "2 KB". */
+export function formatBinaryBytes(
   bytes: number | null | undefined,
   locales?: Intl.LocalesArgument,
   units: string[] = ['B', 'KB', 'MB', 'GB']

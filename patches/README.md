@@ -86,7 +86,7 @@ and `6982-sse-comment-heartbeats.patch` are — each failed as a multi-commit
 
 ## Reconciled patches
 
-Three patches are **not** plain downloads anymore. After the rc.45 upgrade
+Several patches are **not** plain downloads anymore. After the rc.45 upgrade
 (2026-10) the upstream rewrote the code they touch, so each was re-implemented
 on the new code and regenerated from that state:
 
@@ -118,6 +118,13 @@ go test -count=1 ./relay/channel/openai/
 were also regenerated on the rc.45 code. `6355-claude-cache-creation-split.patch`
 was dropped at rc.47: upstream commit `94cc3ff09` bills the unsplit cache-write
 remainder as 5m itself, while PR #6355 stays open.
+
+At rc.52 (2026-12) `6420-xai-stream-usage-details.patch` was dropped: the PR was
+merged as `651d5a213`. `6496-realtime-price-precheck.patch` was re-anchored on
+the new `PreWssConsumeQuota` signature. PR #6394 was **closed without merge** on
+2026-12-03, but its regression tests still fail on an unpatched rc.52, so we keep
+the patch. Do not wait for that PR to land: drop the patch only when those tests
+pass without it.
 
 ## Order matters
 

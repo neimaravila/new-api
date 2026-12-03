@@ -23,6 +23,7 @@ distributor.model_name_required: "Nome do modelo não especificado, o nome do mo
 distributor.invalid_playground_request: "Requisição de playground inválida: {{.Error}}"
 distributor.group_access_denied: "Sem permissão para acessar este grupo"
 distributor.get_channel_failed: "Falha ao obter canal disponível para o modelo {{.Model}} no grupo {{.Group}} (distribuidor): {{.Error}}"
+distributor.model_not_found: "O modelo {{.Model}} não está configurado em nenhum grupo disponível para esta requisição"
 distributor.no_available_channel: "Nenhum canal disponível para o modelo {{.Model}} no grupo {{.Group}} (distribuidor)"
 distributor.no_available_channel_task_plugin: "Nenhum canal disponível para o modelo {{.Model}} no grupo {{.Group}}: o modelo é atendido por um plugin de tarefas que não tem nenhum canal ativo para ele (distribuidor)"
 distributor.invalid_request_parse_model: "Requisição inválida, não foi possível analisar o modelo"
@@ -34,11 +35,15 @@ relay.model_price_not_configured_admin: "Preço do modelo {{.Model}} não config
 relay.task_channel_disabled: "O canal desta tarefa foi desativado"
 relay.task_usage_price_unsupported: "O modelo {{.Model}} usa uma expressão de uso de tarefa; configure o preço comum de relay e expressões de cobrança separadas para o plugin"
 relay.shared_task_price_needs_override: "O modelo {{.Model}} compartilha a expressão de cobrança com o plugin de tarefa {{.Plugin}}; configure uma expressão de cobrança separada para o plugin antes de usar o preço comum de relay"
+relay.task_price_not_configured: "O modelo {{.Model}} não tem preço de tarefa para o plugin {{.Plugin}}; defina um preço separado para este plugin nos preços de modelos"
 relay.group_saturated: "O grupo atual está com a capacidade esgotada. Tente novamente mais tarde ou faça upgrade da sua conta para um serviço melhor."
 relay.group_upstream_saturated: "O upstream do grupo atual está com a capacidade esgotada. Tente novamente mais tarde"
 relay.retry_get_channel_failed: "Falha ao obter canal disponível para o modelo {{.Model}} no grupo {{.Group}} (nova tentativa): {{.Error}}"
 relay.retry_no_available_channel: "Nenhum canal disponível para o modelo {{.Model}} no grupo {{.Group}} (nova tentativa)"
 relay.access_token_unsupported: "Tokens de acesso não são suportados aqui"
+relay.request_rejected: "Requisição rejeitada pela política"
+relay.request_plugin_failed: "Um plugin de requisição falhou"
+relay.response_rejected: "Resposta interrompida pela política"
 
 # E-mails e nome do token criado no cadastro
 user.default_token_name: "Token inicial de {{.Username}}"
@@ -91,3 +96,5 @@ channel.upstream_update_added_models: "Exemplos de modelos adicionados (exibindo
 channel.upstream_update_removed_models: "Exemplos de modelos removidos (exibindo {{.Shown}}/{{.Total}}): {{.Models}}"
 channel.upstream_update_failed_channels: "IDs de canais com falha (exibindo {{.Shown}}/{{.Total}}): {{.Ids}}"
 channel.upstream_update_more_omitted: " (mais {{.Count}} omitidos)"
+
+channel.notify_scheduled_subject: "Notificação do plugin do canal \"{{.Name}}\" (#{{.Id}})"

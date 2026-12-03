@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { toIntlLocale } from '@/i18n/languages'
-import { formatBytes } from '@/lib/format'
+import { formatBinaryBytes } from '@/lib/format'
 
 /** Pretty-printing is skipped above this size; the raw text is shown. */
 export const PRETTY_MAX_CHARS = 256 * 1024
@@ -92,5 +92,5 @@ export function useFormatBytes(): (bytes: number) => string {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   return (bytes) =>
-    formatBytes(bytes, locale, [t('B'), t('KB'), t('MB'), t('GB')])
+    formatBinaryBytes(bytes, locale, [t('B'), t('KB'), t('MB'), t('GB')])
 }
