@@ -513,7 +513,8 @@ func reportRankingSpecFor(dim dto.ReportDimension) (reportRankingSpec, bool) {
 	case dto.ReportDimensionModel:
 		return reportRankingSpec{dim: reportPerfByModel}, true
 	case dto.ReportDimensionUser:
-		return reportRankingSpec{dim: reportPerfDimension{column: "username", presence: "username <> ''"}, adminOnly: true}, true
+		// Grouped by id, not by the login stored in the log, so the row is named like the other screens.
+		return reportRankingSpec{dim: reportPerfDimension{column: "user_id", presence: "user_id > 0"}, adminOnly: true}, true
 	case dto.ReportDimensionToken:
 		return reportRankingSpec{dim: reportPerfDimension{column: "token_name", presence: "token_name <> ''"}}, true
 	case dto.ReportDimensionGroup:
@@ -534,10 +535,20 @@ func GetReportRanking(userID int, username string, role int, r dto.ReportTimeRan
 	}
 	start, end := ResolveReportWindow(r, time.Now())
 	scope := reportScope(userID, username, role, filter)
-	return computeReportRanking(scope, start, end, spec.dim, dim == dto.ReportDimensionChannel)
+	rows, err := computeReportRanking(scope, start, end, spec.dim)
+	if err != nil {
+		return nil, err
+	}
+	switch dim {
+	case dto.ReportDimensionChannel:
+		nameChannelRankingRows(rows)
+	case dto.ReportDimensionUser:
+		nameUserRankingRows(rows)
+	}
+	return rows, nil
 }
 
-func computeReportRanking(scope reportRoleScope, start int64, end int64, dim reportPerfDimension, nameChannels bool) ([]dto.ReportRankingRow, error) {
+func computeReportRanking(scope reportRoleScope, start int64, end int64, dim reportPerfDimension) ([]dto.ReportRankingRow, error) {
 	aggExpr := dim.column + " as name, " +
 		"count(*) as requests, " +
 		"sum(case when type = ? then 1 else 0 end) as failures, " +
@@ -591,9 +602,6 @@ func computeReportRanking(scope reportRoleScope, start int64, end int64, dim rep
 			P95LatencyMs: p95,
 		})
 	}
-	if nameChannels {
-		nameChannelRankingRows(rows)
-	}
 	return rows, nil
 }
 
@@ -605,10 +613,10 @@ func reportRankingSamples(scope reportRoleScope, start int64, end int64, col str
 	if len(names) == 0 {
 		return samples, nil
 	}
-	// channel_id is an integer column: PostgreSQL rejects comparing it to strings.
+	// channel_id and user_id are integer columns: PostgreSQL rejects comparing them to strings.
 	args := make([]any, 0, len(names))
 	for _, name := range names {
-		if col == "channel_id" {
+		if col == "channel_id" || col == "user_id" {
 			id, err := strconv.Atoi(name)
 			if err != nil {
 				return nil, err
@@ -654,6 +662,29 @@ func nameChannelRankingRows(rows []dto.ReportRankingRow) {
 	for i := range rows {
 		if id, err := strconv.Atoi(rows[i].Name); err == nil {
 			rows[i].Name = nameByID[id]
+		}
+	}
+}
+
+// nameUserRankingRows replaces the raw user_id of each row with the user's display name, falling
+// back to the login. Users live in the main database, which may not be the log database.
+func nameUserRankingRows(rows []dto.ReportRankingRow) {
+	ids := make([]int, 0, len(rows))
+	for _, row := range rows {
+		if id, err := strconv.Atoi(row.Name); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	nameByID := model.GetUserDisplayNameMap(ids)
+	for i := range rows {
+		id, err := strconv.Atoi(rows[i].Name)
+		if err != nil {
+			continue
+		}
+		if name, ok := nameByID[id]; ok {
+			rows[i].Name = name
+		} else {
+			rows[i].Name = "#" + rows[i].Name
 		}
 	}
 }

@@ -558,6 +558,29 @@ func TestReportRankingNamesChannels(t *testing.T) {
 	assert.Greater(t, rows[0].P95LatencyMs, 0)
 }
 
+func TestReportRankingNamesUsersByDisplayName(t *testing.T) {
+	setupDashboardServiceTestDB(t)
+	now := time.Now().Unix()
+	require.NoError(t, model.DB.Create(&model.User{Id: 1, Username: "alice", DisplayName: "Alice Souza", AffCode: "aff-alice"}).Error)
+	require.NoError(t, model.DB.Create(&model.User{Id: 2, Username: "bob", AffCode: "aff-bob"}).Error)
+	for i, u := range []struct {
+		id   int
+		name string
+	}{{1, "alice"}, {1, "alice"}, {2, "bob"}} {
+		require.NoError(t, model.LOG_DB.Create(&model.Log{UserId: u.id, Username: u.name, CreatedAt: now - 600 + int64(i), Type: model.LogTypeConsume, ModelName: "m", Quota: 1, UseTime: 3}).Error)
+	}
+
+	rows, err := GetReportRanking(99, "admin", common.RoleAdminUser, dto.ReportRangeLast7Days, dto.ReportDimensionUser, dto.ReportFilter{})
+	require.NoError(t, err)
+	require.Len(t, rows, 2)
+	assert.Equal(t, "Alice Souza", rows[0].Name)
+	assert.Equal(t, 2, rows[0].Requests)
+	// A user without a display name falls back to the login, like the other screens.
+	assert.Equal(t, "bob", rows[1].Name)
+	// Percentiles of a user are computed with a numeric user_id filter.
+	assert.Equal(t, 3000, rows[0].P95LatencyMs)
+}
+
 func TestReportRankingMetrics(t *testing.T) {
 	setupDashboardServiceTestDB(t)
 	seedReportFixture(t)
