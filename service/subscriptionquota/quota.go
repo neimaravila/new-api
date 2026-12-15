@@ -35,6 +35,10 @@ const (
 
 const maxResponseBytes = 256 << 10
 
+// maxCodexSnapshotAge is how old a Codex proxy reading may be right after a
+// refresh before it counts as a failed refresh.
+const maxCodexSnapshotAge = 10 * 60
+
 type reader func(ctx context.Context, client *http.Client, baseURL, key string) ([]jsplugin.BalanceWindow, error)
 
 var readers = map[Source]reader{
@@ -370,9 +374,11 @@ func readClaudeOAuthProxy(ctx context.Context, client *http.Client, baseURL, key
 	return windows, nil
 }
 
-// readCodexProxy reads the plan limits a Codex proxy scraped from the
-// x-codex-* headers of its last call. That snapshot can be old: a window
-// whose reset has passed since is reported empty, which it is.
+// readCodexProxy reads the plan limits a Codex proxy scrapes from the
+// x-codex-* headers. refresh=true makes the proxy send a minimal request
+// for fresh headers, which costs a little quota; without it the snapshot is
+// from the proxy's last real call, possibly days old. A window whose reset
+// has passed is still reported empty, which it is.
 func readCodexProxy(ctx context.Context, client *http.Client, baseURL, key string) ([]jsplugin.BalanceWindow, error) {
 	type limit struct {
 		UsedPercent   float64 `json:"used_percent"`
@@ -380,13 +386,18 @@ func readCodexProxy(ctx context.Context, client *http.Client, baseURL, key strin
 		ResetAt       int64   `json:"reset_at"`
 	}
 	var response struct {
-		Primary   *limit `json:"primary"`
-		Secondary *limit `json:"secondary"`
+		Primary    *limit `json:"primary"`
+		Secondary  *limit `json:"secondary"`
+		CapturedAt int64  `json:"captured_at"`
 	}
-	if err := getJSON(ctx, client, baseURL+"/usage", bearer(key), &response); err != nil {
+	if err := getJSON(ctx, client, baseURL+"/usage?refresh=true", bearer(key), &response); err != nil {
 		return nil, err
 	}
 	now := time.Now().Unix()
+	// A proxy whose refresh fails still answers with its last snapshot.
+	if response.CapturedAt > 0 && now-response.CapturedAt > maxCodexSnapshotAge {
+		return nil, fmt.Errorf("the Codex proxy could not refresh its usage; its last reading is from %s", time.Unix(response.CapturedAt, 0).UTC().Format(time.RFC3339))
+	}
 	windows := []jsplugin.BalanceWindow{}
 	for _, window := range []*limit{response.Primary, response.Secondary} {
 		if window == nil {

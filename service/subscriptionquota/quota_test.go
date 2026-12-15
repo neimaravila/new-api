@@ -128,8 +128,8 @@ func TestReadVendors(t *testing.T) {
 			name:     "Codex proxy empties a window whose reset has passed",
 			source:   SourceCodexProxy,
 			baseURL:  "http://172.24.0.1:1455",
-			body:     `{"primary":{"used_percent":6,"window_minutes":300,"reset_at":1796681534},"secondary":{"used_percent":1,"window_minutes":10080,"reset_at":` + strconv.FormatInt(future, 10) + `}}`,
-			wantURL:  "http://172.24.0.1:1455/usage",
+			body:     `{"primary":{"used_percent":6,"window_minutes":300,"reset_at":1796681534},"secondary":{"used_percent":1,"window_minutes":10080,"reset_at":` + strconv.FormatInt(future, 10) + `},"captured_at":` + strconv.FormatInt(time.Now().Unix(), 10) + `}`,
+			wantURL:  "http://172.24.0.1:1455/usage?refresh=true",
 			wantAuth: "Bearer key",
 			wantWindow: []jsplugin.BalanceWindow{
 				{Name: nameFiveHours, Used: 0, Limit: 100, Unit: "%"},
@@ -162,10 +162,15 @@ func TestReadVendors(t *testing.T) {
 	}
 }
 
-func TestReadRejectsEmptyAndInactive(t *testing.T) {
+func TestReadRejectsEmptyInactiveAndStale(t *testing.T) {
 	stub := &vendorStub{body: `{"active":false}`}
 	_, err := Read(context.Background(), &http.Client{Transport: stub}, SourceNanoGPT, "https://nano-gpt.com/api", "key")
 	require.Error(t, err)
+
+	// A Codex proxy whose refresh failed answers with its last, old reading.
+	stub = &vendorStub{body: `{"primary":{"used_percent":6,"window_minutes":300,"reset_at":1796681534},"captured_at":1796663717}`}
+	_, err = Read(context.Background(), &http.Client{Transport: stub}, SourceCodexProxy, "http://proxy", "key")
+	require.ErrorContains(t, err, "could not refresh")
 
 	stub = &vendorStub{body: `{"five_hour":null,"seven_day":null}`}
 	_, err = Read(context.Background(), &http.Client{Transport: stub}, SourceClaudeOAuthProxy, "http://proxy", "key")
