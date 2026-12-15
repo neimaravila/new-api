@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
+import { Progress } from '@/components/ui/progress'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber, formatTimestampToDate } from '@/lib/format'
 import { resolveLocalizedText } from '@/lib/localized-text'
@@ -45,20 +46,45 @@ export function ChannelBalanceDetails(props: ChannelBalanceDetailsProps) {
 
   return (
     <ul className={cn('space-y-0.5 text-xs', props.className)}>
-      {windows.map((window) => (
-        <li key={JSON.stringify(window)}>
-          {resolveLocalizedText(window.name, i18n.language) || t('Limit')}:{' '}
-          {formatNumber(window.used, locale)} /{' '}
-          {formatNumber(window.limit, locale)}
-          {window.unit ? ` ${window.unit}` : ''}
-          {window.resetAt ? (
-            <>
-              {' · '}
-              {t('Reset at:')} {formatTimestampToDate(window.resetAt)}
-            </>
-          ) : null}
-        </li>
-      ))}
+      {windows.map((window) => {
+        const usedPercent =
+          window.limit > 0
+            ? Math.min(100, Math.max(0, (window.used / window.limit) * 100))
+            : null
+        const percent = usedPercent ?? 0
+        let barColor = 'text-success'
+        if (percent >= 90) {
+          barColor = 'text-destructive'
+        } else if (percent >= 70) {
+          barColor = 'text-warning'
+        }
+        return (
+          <li key={JSON.stringify(window)}>
+            {resolveLocalizedText(window.name, i18n.language) || t('Limit')}:{' '}
+            {formatNumber(window.used, locale)} /{' '}
+            {formatNumber(window.limit, locale)}
+            {window.unit ? ` ${window.unit}` : ''}
+            {window.resetAt ? (
+              <>
+                {' · '}
+                {t('Reset at:')} {formatTimestampToDate(window.resetAt)}
+              </>
+            ) : null}
+            {usedPercent !== null && (
+              <Progress
+                value={usedPercent}
+                aria-label={t('{{percent}}% used', {
+                  percent: Math.round(usedPercent),
+                })}
+                className={cn(
+                  'mt-0.5 gap-0 [&_[data-slot=progress-indicator]]:bg-current [&_[data-slot=progress-track]]:bg-current/20',
+                  barColor
+                )}
+              />
+            )}
+          </li>
+        )
+      })}
       {props.updatedTime ? (
         <li>
           {t('Last updated:')} {formatTimestampToDate(props.updatedTime)}

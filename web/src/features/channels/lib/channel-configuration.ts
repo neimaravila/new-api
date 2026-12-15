@@ -93,6 +93,7 @@ const CONFIGURATION_BLOCKS = {
       'http2_connection_shards',
       'tls_insecure_skip_verify',
       'disable_task_polling_sleep',
+      'quota_source',
     ],
   },
   upstreamModelDetection: {
@@ -197,7 +198,8 @@ export function getChannelConfigurationState(
       (values.http_protocol && values.http_protocol !== 'auto') ||
       (values.http2_connection_shards ?? 1) > 1 ||
       values.tls_insecure_skip_verify ||
-      values.disable_task_polling_sleep
+      values.disable_task_polling_sleep ||
+      (values.type !== CHANNEL_TYPE_TASK_PLUGIN && values.quota_source?.trim())
     ),
     upstreamModelDetection:
       (MODEL_FETCHABLE_TYPES.has(values.type) ||

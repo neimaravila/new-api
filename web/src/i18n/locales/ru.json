@@ -8098,6 +8098,11 @@
     "Channel cost and health": "Стоимость и здоровье каналов",
     "Channel latency": "Задержка канала",
     "Plugin routes": "Маршруты плагина",
-    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}"
+    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}",
+    "Quota source": "Источник квоты",
+    "Automatic (from base URL)": "Автоматически (по базовому URL)",
+    "Claude OAuth proxy": "Прокси Claude OAuth",
+    "Codex proxy": "Прокси Codex",
+    "Where to read the subscription usage from. Uses this channel's key.": "Откуда считывать использование подписки. Используется ключ этого канала."
   }
 }

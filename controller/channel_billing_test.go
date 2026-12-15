@@ -181,3 +181,37 @@ func TestUpdateChannelNewAPIBalanceUsesTheSmallerRemainingQuota(t *testing.T) {
 		})
 	}
 }
+
+func TestQuotaSourceBalanceStoresWindowsAndKeepsTheChannelEnabled(t *testing.T) {
+	setupSub2APIBalanceTest(t)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/api/oauth/usage", r.URL.Path)
+		_, _ = w.Write([]byte(`{"five_hour":{"utilization":19.0,"resets_at":"2026-12-15T21:00:00Z"},"seven_day":{"utilization":95.0,"resets_at":"2026-12-18T17:00:00Z"}}`))
+	}))
+	defer server.Close()
+	baseURL := server.URL
+	channel := &model.Channel{
+		Type:          constant.ChannelTypeAnthropic,
+		BaseURL:       &baseURL,
+		Key:           "sk-proxy",
+		Name:          "claude-oauth-proxy",
+		Status:        common.ChannelStatusEnabled,
+		OtherSettings: `{"quota_source":"claude_oauth_proxy"}`,
+	}
+	require.NoError(t, model.DB.Create(channel).Error)
+
+	// A quota has no balance amount: the run must not read it as an empty
+	// balance and disable the channel.
+	updateBalanceInRun(channel)
+
+	stored, err := model.GetChannelById(channel.Id, true)
+	require.NoError(t, err)
+	assert.Equal(t, common.ChannelStatusEnabled, stored.Status)
+	detail := stored.GetBalanceDetail()
+	require.NotNil(t, detail)
+	assert.Nil(t, detail.Amount)
+	require.Len(t, detail.Windows, 2)
+	assert.InDelta(t, 95, detail.Windows[1].Used, 1e-9)
+	assert.InDelta(t, 100, detail.Windows[1].Limit, 1e-9)
+	assert.NotZero(t, stored.BalanceUpdatedTime)
+}

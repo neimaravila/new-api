@@ -8086,6 +8086,11 @@
     "Channel cost and health": "Chi phí và sức khỏe kênh",
     "Channel latency": "Độ trễ theo kênh",
     "Plugin routes": "Tuyến của plugin",
-    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}",
+    "Quota source": "Nguồn hạn mức",
+    "Automatic (from base URL)": "Tự động (theo Base URL)",
+    "Claude OAuth proxy": "Proxy Claude OAuth",
+    "Codex proxy": "Proxy Codex",
+    "Where to read the subscription usage from. Uses this channel's key.": "Nơi đọc mức sử dụng gói đăng ký. Dùng khóa của kênh này."
   }
 }

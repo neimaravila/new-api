@@ -48,6 +48,10 @@ import {
   CHANNEL_TYPE_SGLANG,
   CHANNEL_TYPE_VLLM,
 } from '../../constants'
+import {
+  transformChannelToFormDefaults,
+  transformFormDataToUpdatePayload,
+} from '../../lib/channel-form'
 import { channelSchema, type Channel } from '../../types'
 import { ChannelPluginExtensions } from '../channel-plugin-extensions'
 import { ChannelsProvider } from '../channels-provider'
@@ -3737,3 +3741,26 @@ test.each([true, false])(
     }
   }
 )
+
+test('a quota source round-trips through the channel settings and automatic removes it', () => {
+  const values = transformChannelToFormDefaults({
+    ...editingChannel,
+    settings: '{"quota_source":"nanogpt","custom_option":true}',
+  })
+  expect(values.quota_source).toBe('nanogpt')
+
+  const saved = (quotaSource: string) =>
+    JSON.parse(
+      transformFormDataToUpdatePayload(
+        { ...values, quota_source: quotaSource },
+        editingChannel.id
+      ).settings ?? '{}'
+    )
+  expect(saved('glm_zai')).toMatchObject({
+    quota_source: 'glm_zai',
+    custom_option: true,
+  })
+  const automatic = saved('')
+  expect(automatic).not.toHaveProperty('quota_source')
+  expect(automatic).toMatchObject({ custom_option: true })
+})

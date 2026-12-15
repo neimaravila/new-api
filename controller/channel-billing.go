@@ -16,12 +16,14 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/pkg/jsplugin"
 	"github.com/QuantumNous/new-api/relay/channel/advancedcustom"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/service/subscriptionquota"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/shopspring/decimal"
@@ -61,6 +63,9 @@ type channelBalanceResult struct {
 	Balance     float64
 	RawResponse string
 	Detail      *model.ChannelBalanceDetail
+	// Quota holds the windows of the subscription behind the channel, read
+	// in place of a balance when the channel has a quota source.
+	Quota *jsplugin.BalanceResult
 }
 
 type OpenAIUsageResponse struct {
@@ -629,7 +634,19 @@ func fetchAdvancedCustomBalance(channel *model.Channel) (channelBalanceResult, e
 func updateChannelBalance(channel *model.Channel) (channelBalanceResult, error) {
 	var result channelBalanceResult
 	var err error
-	if channel.Type == constant.ChannelTypeAdvancedCustom {
+	if source, ok := subscriptionquota.Resolve(channel.GetOtherSettings().QuotaSource, channel.GetBaseURL()); ok {
+		key, _, _ := strings.Cut(strings.TrimSpace(channel.Key), "\n")
+		setting := channel.GetSetting()
+		var client *http.Client
+		client, err = service.GetHttpClientWithProxySettings(setting.Proxy, setting)
+		if err == nil {
+			ctx, cancel := context.WithTimeout(context.Background(), balanceQueryTimeout)
+			var quota jsplugin.BalanceResult
+			quota, err = subscriptionquota.Read(ctx, client, source, channel.GetBaseURL(), key)
+			cancel()
+			result = channelBalanceResult{Quota: &quota}
+		}
+	} else if channel.Type == constant.ChannelTypeAdvancedCustom {
 		result, err = fetchAdvancedCustomBalance(channel)
 	} else {
 		var balance float64

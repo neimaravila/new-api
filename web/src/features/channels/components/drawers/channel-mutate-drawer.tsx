@@ -335,6 +335,7 @@ const SENSITIVE_FORM_FIELDS = [
   'aws_key_type',
   'aws_api_type',
   'azure_responses_version',
+  'quota_source',
   'force_format',
   'thinking_to_content',
   'proxy',
@@ -2256,6 +2257,60 @@ export function ChannelMutateDrawer({
           <FormDescription>
             {t(
               'Auto negotiates HTTP/2 when available. HTTP/1.1 forces multiple keep-alive connections under concurrency.'
+            )}
+          </FormDescription>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+
+  const quotaSourceItems = [
+    { value: 'auto', label: t('Automatic (from base URL)') },
+    { value: 'none', label: t('None') },
+    { value: 'glm_zai', label: 'GLM Coding Plan (Z.ai)' },
+    { value: 'glm_bigmodel', label: 'GLM Coding Plan (BigModel)' },
+    { value: 'nanogpt', label: 'NanoGPT' },
+    { value: 'commandcode', label: 'Command Code' },
+    { value: 'openkodo', label: 'OpenKodo' },
+    { value: 'claude_oauth_proxy', label: t('Claude OAuth proxy') },
+    { value: 'codex_proxy', label: t('Codex proxy') },
+    { value: 'hinoki', label: 'Hinoki' },
+  ]
+
+  const quotaSourceFields = currentType !== CHANNEL_TYPE_TASK_PLUGIN && (
+    <FormField
+      control={form.control}
+      name='quota_source'
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t('Quota source')}</FormLabel>
+          <Select
+            disabled={sensitiveLocked}
+            items={quotaSourceItems}
+            value={field.value || 'auto'}
+            onValueChange={(value) =>
+              field.onChange(!value || value === 'auto' ? '' : value)
+            }
+          >
+            <FormControl>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectGroup>
+                {quotaSourceItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <FormDescription>
+            {t(
+              "Where to read the subscription usage from. Uses this channel's key."
             )}
           </FormDescription>
           <FormMessage />
@@ -5079,6 +5134,7 @@ export function ChannelMutateDrawer({
                 {httpProtocolFields}
                 {httpShardsFields}
                 {tlsInsecureSkipVerifyFields}
+                {quotaSourceFields}
               </fieldset>
             </div>
             {upstreamModelDetectionFields}

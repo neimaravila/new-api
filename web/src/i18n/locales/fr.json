@@ -8094,6 +8094,11 @@
     "Channel cost and health": "Coût et santé des canaux",
     "Channel latency": "Latence du canal",
     "Plugin routes": "Routes du plugin",
-    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées"
+    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées",
+    "Quota source": "Source du quota",
+    "Automatic (from base URL)": "Automatique (selon l'URL de base)",
+    "Claude OAuth proxy": "Proxy OAuth Claude",
+    "Codex proxy": "Proxy Codex",
+    "Where to read the subscription usage from. Uses this channel's key.": "Où lire l'utilisation de l'abonnement. Utilise la clé de ce canal."
   }
 }

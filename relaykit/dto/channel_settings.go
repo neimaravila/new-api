@@ -151,6 +151,10 @@ type ChannelOtherSettings struct {
 	// off, keyed by route (see pluginkit.RelayRouteKey). Only entries that
 	// differ from the route's default are kept.
 	PluginRoutes map[string]bool `json:"plugin_routes,omitempty"`
+	// QuotaSource names where the balance query reads the quota windows of
+	// the subscription behind the channel. Empty detects it from the base
+	// URL; "none" turns it off.
+	QuotaSource string `json:"quota_source,omitempty"`
 }
 
 func (s *ChannelOtherSettings) IsOpenRouterEnterprise() bool {

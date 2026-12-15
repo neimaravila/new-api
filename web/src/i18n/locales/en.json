@@ -8090,6 +8090,11 @@
     "Channel cost and health": "Channel cost and health",
     "Channel latency": "Channel latency",
     "Plugin routes": "Plugin routes",
-    "{{on}} of {{total}} on": "{{on}} of {{total}} on"
+    "{{on}} of {{total}} on": "{{on}} of {{total}} on",
+    "Quota source": "Quota source",
+    "Automatic (from base URL)": "Automatic (from base URL)",
+    "Claude OAuth proxy": "Claude OAuth proxy",
+    "Codex proxy": "Codex proxy",
+    "Where to read the subscription usage from. Uses this channel's key.": "Where to read the subscription usage from. Uses this channel's key."
   }
 }

@@ -8089,6 +8089,11 @@
     "Channel cost and health": "渠道成本与健康度",
     "Channel latency": "渠道延迟",
     "Plugin routes": "插件路由",
-    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}",
+    "Quota source": "额度来源",
+    "Automatic (from base URL)": "自动（根据 Base URL）",
+    "Claude OAuth proxy": "Claude OAuth 代理",
+    "Codex proxy": "Codex 代理",
+    "Where to read the subscription usage from. Uses this channel's key.": "从何处读取订阅用量。使用此渠道的密钥。"
   }
 }

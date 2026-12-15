@@ -108,7 +108,7 @@
     "{{name}}: {{reason}}": "{{name}}: {{reason}}",
     "{{operation}} (ID: {{id}})": "{{operation}} (ID: {{id}})",
     "{{percent}}% OFF": "{{percent}}% OFF",
-    "{{percent}}% used": "{{percent}}% usado",
+    "{{percent}}% used": "{{percent}}% da cota",
     "{{processed}} of {{total}} log entries processed.": "{{processed}} de {{total}} entradas de log processadas.",
     "{{protocol}} auth name": "Nome da autenticação {{protocol}}",
     "{{protocol}} auth value": "Valor da autenticação {{protocol}}",
@@ -8094,6 +8094,11 @@
     "Channel cost and health": "Custo e saúde do canal",
     "Channel latency": "Latência por canal",
     "Plugin routes": "Rotas do plugin",
-    "{{on}} of {{total}} on": "{{on}} de {{total}} ativas"
+    "{{on}} of {{total}} on": "{{on}} de {{total}} ativas",
+    "Quota source": "Fonte da cota",
+    "Automatic (from base URL)": "Automática (pela URL base)",
+    "Claude OAuth proxy": "Proxy OAuth do Claude",
+    "Codex proxy": "Proxy do Codex",
+    "Where to read the subscription usage from. Uses this channel's key.": "De onde ler o uso da assinatura. Usa a chave deste canal."
   }
 }

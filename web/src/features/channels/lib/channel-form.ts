@@ -283,6 +283,7 @@ export const channelFormSchema = z
     aws_key_type: z.enum(['ak_sk', 'api_key']).optional(), // AWS specific
     aws_api_type: z.enum(['invoke_model', 'mantle']).optional(),
     azure_responses_version: z.string().optional(), // Azure specific
+    quota_source: z.string().optional(), // Subscription quota source; empty = detect from base URL
     // Field passthrough controls (stored in settings JSON)
     allow_service_tier: z.boolean().optional(), // OpenAI/Anthropic
     disable_store: z.boolean().optional(), // OpenAI only
@@ -489,6 +490,7 @@ export const CHANNEL_FORM_DEFAULT_VALUES: ChannelFormValues = {
   aws_key_type: 'ak_sk',
   aws_api_type: 'invoke_model',
   azure_responses_version: '',
+  quota_source: '',
   // Field passthrough controls
   allow_service_tier: false,
   disable_store: false,
@@ -576,6 +578,7 @@ export function transformChannelToFormDefaults(
   let isEnterpriseAccount = false
   let awsKeyType: 'ak_sk' | 'api_key' = 'ak_sk'
   let awsApiType: 'invoke_model' | 'mantle' = 'invoke_model'
+  let quotaSource = ''
   let allowServiceTier = false
   let disableStore = false
   let allowSafetyIdentifier = false
@@ -603,6 +606,8 @@ export function transformChannelToFormDefaults(
       isEnterpriseAccount = parsed.openrouter_enterprise === true
       awsKeyType = parsed.aws_key_type || 'ak_sk'
       awsApiType = parsed.aws_api_type || 'invoke_model'
+      quotaSource =
+        typeof parsed.quota_source === 'string' ? parsed.quota_source : ''
       allowServiceTier = parsed.allow_service_tier === true
       disableStore = parsed.disable_store === true
       allowSafetyIdentifier = parsed.allow_safety_identifier === true
@@ -676,6 +681,7 @@ export function transformChannelToFormDefaults(
     azure_responses_version: azureResponsesVersion,
     aws_key_type: awsKeyType,
     aws_api_type: awsApiType,
+    quota_source: quotaSource,
     allow_service_tier: allowServiceTier,
     disable_store: disableStore,
     allow_include_obfuscation: allowIncludeObfuscation,
@@ -797,6 +803,14 @@ function buildSettingsJSON(formData: ChannelFormValues): string {
   } else {
     delete settingsObj.aws_key_type
     delete settingsObj.aws_api_type
+  }
+
+  // Subscription quota source; absent means the backend detects it.
+  const quotaSource = formData.quota_source?.trim()
+  if (quotaSource) {
+    settingsObj.quota_source = quotaSource
+  } else {
+    delete settingsObj.quota_source
   }
 
   // Field passthrough controls:

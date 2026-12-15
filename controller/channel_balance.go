@@ -51,6 +51,9 @@ func recordBuiltinBalance(channel *model.Channel, result channelBalanceResult, e
 		return nil
 	}
 	detail, updateErr := model.UpdateChannelBalanceDetail(channel.Id, func(stored *model.ChannelBalanceDetail) (*model.ChannelBalanceDetail, *float64) {
+		if err == nil && result.Quota != nil {
+			return &model.ChannelBalanceDetail{BalanceResult: *result.Quota}, nil
+		}
 		if err == nil {
 			balance := result.Balance
 			return &model.ChannelBalanceDetail{BalanceResult: jsplugin.BalanceResult{Amount: &balance, Currency: "USD"}}, nil
@@ -219,7 +222,7 @@ func updateBalanceInRun(channel *model.Channel) {
 	result, err := withBalanceTimeout(func() (channelBalanceResult, error) {
 		return updateChannelBalance(channel)
 	})
-	if err == nil && result.RawResponse == "" && emptyBalance(jsplugin.BalanceResult{Amount: &result.Balance}) {
+	if err == nil && result.RawResponse == "" && result.Quota == nil && emptyBalance(jsplugin.BalanceResult{Amount: &result.Balance}) {
 		service.DisableChannel(*types.NewChannelError(channel.Id, channel.Type, channel.Name, channel.ChannelInfo.IsMultiKey, "", channel.GetAutoBan()), "Insufficient balance")
 	}
 }

@@ -8086,6 +8086,11 @@
     "Channel cost and health": "チャネルのコストと健全性",
     "Channel latency": "チャネル別レイテンシ",
     "Plugin routes": "プラグインルート",
-    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン"
+    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン",
+    "Quota source": "クォータの取得元",
+    "Automatic (from base URL)": "自動（Base URL から判定）",
+    "Claude OAuth proxy": "Claude OAuth プロキシ",
+    "Codex proxy": "Codex プロキシ",
+    "Where to read the subscription usage from. Uses this channel's key.": "サブスクリプションの使用量を取得する場所。このチャネルのキーを使用します。"
   }
 }
