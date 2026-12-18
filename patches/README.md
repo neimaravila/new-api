@@ -126,6 +126,11 @@ the new `PreWssConsumeQuota` signature. PR #6394 was **closed without merge** on
 the patch. Do not wait for that PR to land: drop the patch only when those tests
 pass without it.
 
+At rc.53 (2026-12) all six patches were kept and none needed re-anchoring. The
+#6394/#6629 regression tests (5 of them) still fail on an unpatched rc.53, and
+#7033's tests do not compile without its code, even though rc.53 touched the
+same handlers (`b69778632` first-response time, `f165fba68` custom tools).
+
 ## Order matters
 
 `apply-patches.sh` applies files in shell glob (alphabetical) order. The

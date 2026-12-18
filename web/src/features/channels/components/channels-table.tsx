@@ -699,6 +699,7 @@ export function ChannelsTable({
                   title: t('Access'),
                   options: groupFilterOptions,
                   singleSelect: true,
+                  translateOptionLabels: false,
                 },
               ],
               preActions: (

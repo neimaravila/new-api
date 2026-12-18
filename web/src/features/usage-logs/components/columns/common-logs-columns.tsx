@@ -364,7 +364,10 @@ export function useCommonLogsColumns(
         header: t('Status'),
         accessorFn: (row) => row.type,
         cell: ({ row }) => {
-          const config = getLogStatusConfig(row.original.type)
+          const config = getLogStatusConfig(
+            row.original.type,
+            parseLogOther(row.original.other)
+          )
           return (
             <StatusBar
               tone={toneFromStatusVariant(
@@ -384,7 +387,7 @@ export function useCommonLogsColumns(
         cell: ({ row }) => {
           const log = row.original
           const timestamp = row.getValue('created_at') as number
-          const config = getLogTypeConfig(log.type)
+          const config = getLogTypeConfig(log.type, parseLogOther(log.other))
 
           return (
             <div className='flex min-w-0 flex-col gap-0.5'>

@@ -556,8 +556,8 @@ export function DetailsDialog(props: DetailsDialogProps) {
   const other = parseLogOther(props.log.other)
   const isSheet = props.presentation === 'embedded'
   const typeConfig = isSheet
-    ? getLogStatusConfig(props.log.type)
-    : getLogTypeConfig(props.log.type)
+    ? getLogStatusConfig(props.log.type, other)
+    : getLogTypeConfig(props.log.type, other)
 
   const isViolation = isViolationFeeLog(other)
   const isRefund = props.log.type === 6

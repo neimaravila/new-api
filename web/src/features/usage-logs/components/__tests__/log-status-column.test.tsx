@@ -30,10 +30,10 @@ function statusColumn() {
   return column
 }
 
-function renderCell(type: number) {
+function renderCell(type: number, other?: string) {
   const column = statusColumn()
   const cell = column.cell as (ctx: unknown) => React.ReactNode
-  render(<>{cell({ row: { original: { type } } })}</>)
+  render(<>{cell({ row: { original: { type, other } } })}</>)
 }
 
 it('shows a status bar named OK for a consume log', () => {
@@ -51,6 +51,14 @@ it('shows a status bar named Error for an error log', () => {
     'data-tone',
     'danger'
   )
+})
+
+it('names a no-output upstream failure apart from a plain error', () => {
+  renderCell(5, JSON.stringify({ empty_failure: true }))
+  expect(
+    screen.getByRole('img', { name: 'No-output failure' })
+  ).toHaveAttribute('data-tone', 'warning')
+  expect(screen.queryByRole('img', { name: 'Error' })).toBeNull()
 })
 
 it('keeps a plain string Status header for assistive tech', () => {

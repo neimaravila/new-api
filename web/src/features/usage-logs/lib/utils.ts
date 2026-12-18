@@ -31,8 +31,10 @@ import {
   LOG_TYPES,
   DISPLAYABLE_LOG_TYPES,
   TIMING_LOG_TYPES,
+  EMPTY_FAILURE_LOG_DISPLAY,
 } from '../constants'
 import type {
+  LogOtherData,
   GetLogsParams,
   GetLogsResponse,
   FetchLogsConfig,
@@ -61,17 +63,27 @@ export function isTimingLogType(type: number): boolean {
 }
 
 /**
- * Get log type configuration by type number
+ * Get the label and color a log row shows for its type. A no-output upstream
+ * failure gets its own warning label so it stands apart from other errors.
  */
-export function getLogTypeConfig(type: number) {
+export function getLogTypeConfig(
+  type: number,
+  other?: LogOtherData | null
+): { label: string; color: string } {
+  if (other?.empty_failure) return EMPTY_FAILURE_LOG_DISPLAY
   return LOG_TYPES.find((t) => t.value === type) || LOG_TYPES[0]
 }
 
 /**
  * Status shown in the common-logs status column and details panel:
- * consume -> OK, error -> Error, other types keep their type label.
+ * a no-output upstream failure keeps its own label, consume -> OK,
+ * error -> Error, other types keep their type label.
  */
-export function getLogStatusConfig(type: number) {
+export function getLogStatusConfig(
+  type: number,
+  other?: LogOtherData | null
+): { label: string; color: string } {
+  if (other?.empty_failure) return EMPTY_FAILURE_LOG_DISPLAY
   if (type === 2) return { label: 'OK', color: 'green' } as const
   if (type === 5) return { label: 'Error', color: 'red' } as const
   return getLogTypeConfig(type)

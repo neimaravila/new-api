@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils'
 
 import type { LogContentView } from '../../data/log-content-schema'
 import type { UsageLog } from '../../data/schema'
+import { parseLogOther } from '../../lib/format'
 import { getLogStatusConfig } from '../../lib/utils'
 import { LogContentMenu } from './log-content-menu'
 
@@ -66,7 +67,7 @@ export function LogContentHeader(props: {
 }) {
   const { t } = useTranslation()
   const { log, view } = props
-  const status = getLogStatusConfig(log.type)
+  const status = getLogStatusConfig(log.type, parseLogOther(log.other))
   const attempts = view?.attempts ?? []
   const channel = log.channel
     ? `#${log.channel}${log.channel_name ? ` ${log.channel_name}` : ''}`

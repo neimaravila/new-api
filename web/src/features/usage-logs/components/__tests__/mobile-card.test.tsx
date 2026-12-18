@@ -74,7 +74,9 @@ function Fixture(props: {
       <button type='button' onClick={() => context.setSensitiveVisible(false)}>
         Hide sensitive data
       </button>
-      <output data-testid='selected-log'>{context.selectedLog?.id ?? 'none'}</output>
+      <output data-testid='selected-log'>
+        {context.selectedLog?.id ?? 'none'}
+      </output>
       <UsageLogsMobileList
         table={table}
         logCategory='common'
@@ -365,4 +367,21 @@ it('keeps the per-field dialogs on their own controls', async () => {
   // The dialog is portaled but still inside the card in the React tree.
   await user.click(within(dialog).getByText(`${longName} #372`))
   expect(screen.getByTestId('selected-log')).toHaveTextContent('none')
+})
+
+it('labels a no-output upstream failure apart from other errors', () => {
+  const errorLog = { ...log, type: 5, quota: 0, content: 'status_code=500' }
+  renderLogs({
+    logs: [
+      { ...errorLog, id: 11 },
+      {
+        ...errorLog,
+        id: 12,
+        content: 'status_code=400, Invalid signature',
+        other: JSON.stringify({ empty_failure: true }),
+      },
+    ],
+  })
+  expect(screen.getAllByText('Error')).toHaveLength(1)
+  expect(screen.getAllByText('No-output failure')).toHaveLength(1)
 })
